@@ -941,18 +941,29 @@ Horizon A® ROI Calculator • Attune Agriculture
 Estimates only. Actual results vary.
 `;
 
-  // Prefer Web Share API (works well on iPhone)
-  if (navigator.share) {
+  // Prefer Web Share API on mobile; download a file on desktop
+  if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
     navigator.share({
       title: 'Horizon A ROI Report',
       text: text
     }).catch(() => {
-      // User cancelled or share failed — fall back to showing text
-      showReportText(text);
+      downloadReport(text);
     });
   } else {
-    showReportText(text);
+    downloadReport(text);
   }
+}
+
+function downloadReport(text) {
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Horizon_A_ROI_Report.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function showReportText(text) {
